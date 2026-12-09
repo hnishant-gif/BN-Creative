@@ -5,6 +5,7 @@ import {
   getConfiguredSocialLinks,
   getWhatsAppUrl,
 } from '../data/siteConfig';
+import { buildFullRoutePath } from '../lib/paths';
 import type { PageRoute } from './Header';
 
 interface FooterProps {
@@ -39,7 +40,7 @@ export function Footer({ onNavigate, onOpenQuote }: FooterProps) {
           {/* Brand identity column */}
           <div className="md:col-span-5 space-y-5">
             <a
-              href="/"
+              href={buildFullRoutePath('/')}
               onClick={(e) => handleLinkClick(e, '/')}
               className="inline-flex items-center gap-4 group"
               aria-label={`${STUDIO_INFO.name} — Home`}
@@ -75,7 +76,7 @@ export function Footer({ onNavigate, onOpenQuote }: FooterProps) {
               {FOOTER_LINKS.map((link) => (
                 <li key={link.path}>
                   <a
-                    href={link.path}
+                    href={buildFullRoutePath(link.path)}
                     onClick={(e) => handleLinkClick(e, link.path)}
                     className="text-[#C7C0B7] hover:text-[#F28123] transition-colors duration-150"
                   >

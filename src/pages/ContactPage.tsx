@@ -44,10 +44,10 @@ export function ContactPage({ defaultService }: ContactPageProps) {
           <div className="space-y-6 pt-6 border-t border-[#E6E0D6]">
             <div>
               <h2 className="text-xs font-semibold text-[#57534E] mb-1.5">
-                Studio Location
+                Studio Address
               </h2>
-              <p className="text-base font-medium text-[#1C1917]">
-                {STUDIO_INFO.fullLocation}
+              <p className="text-base font-medium text-[#1C1917] leading-relaxed">
+                {STUDIO_INFO.streetAddress}
               </p>
               <p className="text-sm text-[#57534E] mt-1">
                 Established {STUDIO_INFO.established}

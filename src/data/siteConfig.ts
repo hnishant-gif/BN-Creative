@@ -1,3 +1,5 @@
+import { assetUrl } from '../lib/paths';
+
 export const STUDIO_INFO = {
   name: 'BN Creative',
   tagline: 'We Create Your Imagination',
@@ -5,8 +7,9 @@ export const STUDIO_INFO = {
   city: 'Surat',
   region: 'Gujarat',
   country: 'India',
+  streetAddress: '401, Shubh Square, Opp. City Gold, Surat, Gujarat, India',
   fullLocation: 'Surat, Gujarat, India',
-  logoSrc: '/assets/aistudio/BN_Creatives_7f028585.png',
+  logoSrc: assetUrl('/assets/aistudio/BN_Creatives_7f028585.png'),
   logoAlt: 'BN Creative studio logo in orange and white',
 } as const;
 
@@ -18,23 +21,88 @@ export const STUDIO_INFO = {
  * is automatically hidden across the website so visitors never hit dead links.
  */
 export const CONTACT_CONFIG = {
-  // Format: Country code + number with digits only, e.g. '919825012345'
-  // Leave as '' or 'REPLACE_WITH_WHATSAPP_NUMBER' to open WhatsApp with the prefilled message directly.
-  whatsappNumber: 'REPLACE_WITH_WHATSAPP_NUMBER',
+  // Country code + number with digits only
+  whatsappNumber: '919033764099',
   whatsappPrefillMessage: 'Hi BN Creative, I’d like to discuss a project.',
 
-  // Example: 'hello@bncreative.in'
-  email: 'REPLACE_WITH_STUDIO_EMAIL',
+  // Primary studio email
+  email: 'hnishant@gmail.com',
 
-  // Example: '+91 98250 12345'
-  phoneDisplay: 'REPLACE_WITH_PHONE_NUMBER',
+  // Studio phone number
+  phoneDisplay: '+91 90337 64099',
 
-  // Example: 'https://instagram.com/bncreative.surat'
+  // Optional static form backend URL (e.g. Formspree https://formspree.io/f/xxxxxxx)
+  // Configure via VITE_FORM_ENDPOINT in GitHub repository Variables for GitHub Pages.
+  staticFormEndpoint: (import.meta.env.VITE_FORM_ENDPOINT || '').trim(),
+
+  // Add real URLs below to display social links in Contact and Footer
   socialLinks: [
     { label: 'Instagram', url: 'REPLACE_WITH_INSTAGRAM_URL' },
     { label: 'Behance', url: 'REPLACE_WITH_BEHANCE_URL' },
     { label: 'LinkedIn', url: 'REPLACE_WITH_LINKEDIN_URL' },
     { label: 'Facebook', url: 'REPLACE_WITH_FACEBOOK_URL' },
+  ],
+} as const;
+
+export const FOUNDER_PROFILE = {
+  name: 'Nishant H. Rajput',
+  role: 'Founder & Senior Web & Graphic Designer',
+  experienceYears: '20+ years',
+  resumeUrl: 'https://hnishant-gif.github.io/NishantCV/',
+  summary:
+    'Senior web and graphic designer with over 20 years of hands-on experience spanning responsive website design, UI/UX, dental and healthcare web platforms for U.S. practices, brand identity, packaging, and print production.',
+  skills: {
+    webDesign: [
+      'HTML5 & CSS3',
+      'Bootstrap & Responsive Design',
+      'WordPress & Elementor',
+      'Shopify Store Setup & Customisation',
+      'UI/UX & Prototyping',
+    ],
+    graphicAndPrint: [
+      'Figma & Adobe XD',
+      'Adobe Photoshop & Illustrator',
+      'Adobe InDesign & CorelDRAW',
+      'Print Production & Pre-Press',
+      'Packaging & Jewellery Creatives',
+    ],
+  },
+  experience: [
+    {
+      period: '2023 – Present',
+      role: 'Senior Web Designer',
+      company: 'DentalWebsites.com',
+      focus:
+        'Designing and maintaining responsive dental websites, UI layouts, and visual assets for U.S.-based dental practices.',
+    },
+    {
+      period: '2014 – Present',
+      role: 'Founder & Creative Lead',
+      company: 'BN Creative, Surat',
+      focus:
+        'Independent creative studio delivering brand identity, print collateral, packaging, jewellery campaigns, social media creatives, and websites.',
+    },
+    {
+      period: '2013 – 2023',
+      role: 'Senior Web Designer',
+      company: 'S4 Technologies, Surat',
+      focus:
+        'Led responsive website concepts, redesigns, visual systems, and ongoing maintenance for healthcare and U.S. dental clients.',
+    },
+    {
+      period: '2010 – 2013',
+      role: 'Senior Web Designer',
+      company: 'Spacecom Technologies Ltd., Mumbai',
+      focus:
+        'Designed web interfaces, user-facing modules, and production graphics for content-rich social platforms.',
+    },
+    {
+      period: '2005 – 2010',
+      role: 'Web & Graphic Designer',
+      company: 'Neal InfoTech, Kintu Designs & DOTINFOSYS, Surat',
+      focus:
+        'Built static and interactive websites, page designs, and digital graphics for international and domestic clients.',
+    },
   ],
 } as const;
 
@@ -90,14 +158,7 @@ export function getWhatsAppUrl(customMessage?: string): string {
   if (digits.length >= 10) {
     return `https://wa.me/${digits}?text=${message}`;
   }
-  // Safe official WhatsApp click-to-chat fallback when business number placeholder hasn't been replaced yet
   return `https://api.whatsapp.com/send?text=${message}`;
-}
-
-export function hasConfiguredWhatsAppNumber(): boolean {
-  const raw = CONTACT_CONFIG.whatsappNumber.trim();
-  if (!isConfiguredText(raw)) return false;
-  return raw.replace(/[^\d]/g, '').length >= 10;
 }
 
 export interface ServiceCategory {
@@ -170,6 +231,9 @@ export const INQUIRY_SERVICE_OPTIONS = [
   'Packaging, Advertising & Exhibitions',
   'Digital & Social Media',
   'Static / Business Website',
+  'Starter Website – ₹14,999',
+  'Business Website – ₹24,999',
+  'Professional Website – ₹39,999',
   'Shopify Store Design & Setup',
   'WhatsApp Chatbot & Automation',
   'Multiple Services / Full Brand Rollout',
@@ -185,8 +249,8 @@ export const BUDGET_OPTIONS = [
 
 /**
  * Supplied Client Logos & Testimonials Only.
- * Add your real client logos and approved testimonials here when ready.
- * Empty arrays keep these sections completely hidden—no placeholder endorsements are ever shown.
+ * Add approved client logos or client quotes here when ready.
+ * Empty arrays keep these sections hidden cleanly.
  */
 export interface ClientLogo {
   name: string;

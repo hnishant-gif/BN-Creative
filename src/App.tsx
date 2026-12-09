@@ -9,6 +9,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { ContactPage } from './pages/ContactPage';
+import { buildFullRoutePath, getAppRelativePath } from './lib/paths';
 import type { PortfolioProject } from './data/projects';
 
 const VALID_ROUTES = new Set<PageRoute>([
@@ -20,7 +21,7 @@ const VALID_ROUTES = new Set<PageRoute>([
 ]);
 
 function normalizeRoute(pathname: string): PageRoute {
-  const cleaned = pathname.replace(/\/+$/, '') || '/';
+  const cleaned = getAppRelativePath(pathname);
   return VALID_ROUTES.has(cleaned as PageRoute) ? (cleaned as PageRoute) : '/';
 }
 
@@ -42,8 +43,9 @@ export default function App() {
   }, []);
 
   const navigate = useCallback((path: PageRoute) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    const targetPath = buildFullRoutePath(path);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
     }
     setCurrentPath(path);
     window.scrollTo({ top: 0, behavior: 'smooth' });

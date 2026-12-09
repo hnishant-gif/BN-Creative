@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import {
   BUDGET_OPTIONS,
+  CONTACT_CONFIG,
   INQUIRY_SERVICE_OPTIONS,
   getWhatsAppUrl,
 } from '../data/siteConfig';
@@ -36,6 +37,14 @@ function isValidEmailOrPhone(value: string): boolean {
   return emailRegex.test(trimmed) || phoneRegex.test(digits);
 }
 
+function isHttpsUrl(url: string): boolean {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function InquiryForm({
   defaultService = '',
   compact = false,
@@ -53,6 +62,7 @@ export function InquiryForm({
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showStaticWhatsAppFallback, setShowStaticWhatsAppFallback] = useState(false);
   const [submitted, setSubmitted] = useState<SubmitResult | null>(null);
 
   useEffect(() => {
@@ -77,50 +87,98 @@ export function InquiryForm({
       errors.service = 'Please select the service you need.';
     }
     if (form.details.trim().length < 10) {
-      errors.details = 'Please share a brief overview of your project (at least 10 characters).';
+      errors.details =
+        'Please share a brief overview of your project (at least 10 characters).';
     }
 
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const handleChange = (
-    field: keyof FormState,
-    value: string
-  ) => {
+  const handleChange = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
     }
     if (submitError) {
       setSubmitError(null);
+      setShowStaticWhatsAppFallback(false);
     }
+  };
+
+  const buildPrefilledWhatsAppInquiry = (): string => {
+    const lines = [
+      'Hi BN Creative, I’d like to discuss a project.',
+      '',
+      `Name: ${form.name.trim()}`,
+      `Business: ${form.businessName.trim()}`,
+      `Contact: ${form.contact.trim()}`,
+      `Service: ${form.service}`,
+      ...(form.budget ? [`Budget: ${form.budget}`] : []),
+      `Details: ${form.details.trim()}`,
+    ];
+    return getWhatsAppUrl(lines.join('\n'));
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
+    setShowStaticWhatsAppFallback(false);
 
     if (!validate()) return;
 
+    const payload = {
+      name: form.name.trim(),
+      businessName: form.businessName.trim(),
+      contact: form.contact.trim(),
+      service: form.service,
+      budget: form.budget.trim(),
+      details: form.details.trim(),
+      website: form.website,
+    };
+
+    const customStaticEndpoint = CONTACT_CONFIG.staticFormEndpoint;
+    const useCustomEndpoint = Boolean(
+      customStaticEndpoint && isHttpsUrl(customStaticEndpoint)
+    );
+
     setSubmitting(true);
     try {
-      const response = await fetch('/api/inquiry', {
+      const targetUrl = useCustomEndpoint ? customStaticEndpoint : '/api/inquiry';
+      const response = await fetch(targetUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          businessName: form.businessName.trim(),
-          contact: form.contact.trim(),
-          service: form.service,
-          budget: form.budget.trim(),
-          details: form.details.trim(),
-          website: form.website,
-        }),
+        body: JSON.stringify(payload),
       });
+
+      if (useCustomEndpoint) {
+        if (!response.ok) {
+          setSubmitError(
+            'Unable to send your inquiry right now. Please try again or reach us directly on WhatsApp.'
+          );
+          setShowStaticWhatsAppFallback(true);
+          return;
+        }
+        setSubmitted({
+          referenceId: `BN-${Date.now().toString(36).slice(-5).toUpperCase()}`,
+          name: payload.name,
+          service: payload.service,
+        });
+        return;
+      }
+
+      // If hosted on pure static GitHub Pages without VITE_FORM_ENDPOINT configured,
+      // /api/inquiry returns 404 or 405; never show a fake success state.
+      if (response.status === 404 || response.status === 405) {
+        setSubmitError(
+          'Online email form delivery is not connected on this static host yet. You can send your filled inquiry directly to our WhatsApp in one tap.'
+        );
+        setShowStaticWhatsAppFallback(true);
+        return;
+      }
 
       const data = (await response.json().catch(() => null)) as
         | { ok?: boolean; referenceId?: string; error?: string }
@@ -131,19 +189,21 @@ export function InquiryForm({
           data?.error ||
             'Something went wrong while sending your inquiry. Please try again or reach us on WhatsApp.'
         );
+        setShowStaticWhatsAppFallback(true);
         return;
       }
 
       // Only show confirmation after verified backend acceptance
       setSubmitted({
         referenceId: data.referenceId,
-        name: form.name.trim(),
-        service: form.service,
+        name: payload.name,
+        service: payload.service,
       });
     } catch {
       setSubmitError(
-        'Could not reach the server to submit your inquiry. Please check your connection and try again.'
+        'Could not reach the form server right now. You can send your details directly on WhatsApp below.'
       );
+      setShowStaticWhatsAppFallback(true);
     } finally {
       setSubmitting(false);
     }
@@ -152,6 +212,7 @@ export function InquiryForm({
   const handleReset = () => {
     setSubmitted(null);
     setSubmitError(null);
+    setShowStaticWhatsAppFallback(false);
     setFieldErrors({});
     setForm({
       name: '',
@@ -237,10 +298,27 @@ export function InquiryForm({
       {submitError && (
         <div
           role="alert"
-          className="flex items-start gap-3 p-4 rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] text-sm text-[#991B1B]"
+          className="p-4 rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] text-sm text-[#991B1B] space-y-3"
         >
-          <AlertCircle aria-hidden="true" className="w-5 h-5 shrink-0 mt-0.5 text-[#DC2626]" />
-          <span>{submitError}</span>
+          <div className="flex items-start gap-3">
+            <AlertCircle
+              aria-hidden="true"
+              className="w-5 h-5 shrink-0 mt-0.5 text-[#DC2626]"
+            />
+            <span>{submitError}</span>
+          </div>
+          {showStaticWhatsAppFallback && (
+            <div className="pl-8">
+              <a
+                href={buildPrefilledWhatsAppInquiry()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#332E2A] rounded-md transition-colors"
+              >
+                Send This Inquiry on WhatsApp
+              </a>
+            </div>
+          )}
         </div>
       )}
 
@@ -307,7 +385,7 @@ export function InquiryForm({
             name="contact"
             type="text"
             required
-            placeholder="name@company.com or +91 98..."
+            placeholder="name@company.com or +91 90..."
             value={form.contact}
             onChange={(e) => handleChange('contact', e.target.value)}
             aria-invalid={Boolean(fieldErrors.contact)}

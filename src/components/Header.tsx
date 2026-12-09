@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { STUDIO_INFO } from '../data/siteConfig';
+import { buildFullRoutePath } from '../lib/paths';
 
 export type PageRoute = '/' | '/about' | '/services' | '/portfolio' | '/contact';
 
@@ -45,7 +46,7 @@ export function Header({ currentPath, onNavigate, onOpenQuote }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 md:h-20 flex items-center justify-between gap-8">
         {/* Zone 1: Original logo + single-line studio name */}
         <a
-          href="/"
+          href={buildFullRoutePath('/')}
           onClick={(e) => handleLinkClick(e, '/')}
           className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 group"
           aria-label={`${STUDIO_INFO.name} — Home`}
@@ -71,7 +72,7 @@ export function Header({ currentPath, onNavigate, onOpenQuote }: HeaderProps) {
             return (
               <a
                 key={item.path}
-                href={item.path}
+                href={buildFullRoutePath(item.path)}
                 onClick={(e) => handleLinkClick(e, item.path)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative py-1 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
@@ -127,7 +128,7 @@ export function Header({ currentPath, onNavigate, onOpenQuote }: HeaderProps) {
               return (
                 <a
                   key={item.path}
-                  href={item.path}
+                  href={buildFullRoutePath(item.path)}
                   onClick={(e) => handleLinkClick(e, item.path)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`py-3.5 text-base font-medium border-b border-[#E6E0D6]/70 transition-colors ${

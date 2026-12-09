@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BN Creative | Redirecting...</title>
+    <script>
+      // Single-page app redirect for GitHub Pages subpath hosting
+      (function () {
+        var l = window.location;
+        var segments = l.pathname.split('/').filter(Boolean);
+        var isUserSite = l.hostname.endsWith('.github.io') && segments.length > 0 && !['about', 'services', 'portfolio', 'contact'].includes(segments[0]);
+        var base = isUserSite ? '/' + segments[0] + '/' : '/';
+        var route = isUserSite ? '/' + segments.slice(1).join('/') : l.pathname;
+        var target = base + '?p=' + encodeURIComponent(route + l.search + l.hash);
+        l.replace(target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

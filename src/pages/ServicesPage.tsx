@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { SERVICE_CATEGORIES, getWhatsAppUrl } from '../data/siteConfig';
+import { StaticWebsiteSection } from '../components/StaticWebsiteSection';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { PageRoute } from '../components/Header';
 
@@ -108,6 +109,9 @@ export function ServicesPage({ onNavigate, onOpenQuote }: ServicesPageProps) {
           ))}
         </div>
       </section>
+
+      {/* Standalone Static Website Design & Development Section */}
+      <StaticWebsiteSection onOpenQuote={onOpenQuote} />
 
       {/* Bottom CTA */}
       <section className="bg-[#F2EFE9] border-t border-[#E6E0D6] py-16 md:py-20">

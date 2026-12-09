@@ -8,6 +8,7 @@ import {
 } from '../data/siteConfig';
 import { getFeaturedProjects, type PortfolioProject } from '../data/projects';
 import { PortfolioCard } from '../components/PortfolioCard';
+import { StaticWebsiteSection } from '../components/StaticWebsiteSection';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { PageRoute } from '../components/Header';
 
@@ -213,6 +214,9 @@ export function HomePage({
           </div>
         </div>
       </section>
+
+      {/* Standalone Static Website Design & Development Section */}
+      <StaticWebsiteSection onOpenQuote={onOpenQuote} />
 
       {/* Supplied Client Logos (only shown when supplied in siteConfig.ts) */}
       {SUPPLIED_CLIENT_LOGOS.length > 0 && (

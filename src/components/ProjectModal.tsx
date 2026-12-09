@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import type { PortfolioProject } from '../data/projects';
+import { assetUrl } from '../lib/paths';
 import { PortfolioPlaceholder } from './PortfolioPlaceholder';
 
 interface ProjectModalProps {
@@ -56,26 +57,29 @@ export function ProjectModal({
             src: project.coverImage,
             alt: project.coverAlt,
             caption: project.title,
+            liveUrl: project.liveUrl,
           },
         ];
 
   const currentSlide = slides[activeSlide] || slides[0];
   const hasRealImage = Boolean(currentSlide.src) && !failedSlides[activeSlide];
+  const slideLiveUrl = currentSlide.liveUrl || project.liveUrl;
+  const isTall = Boolean(currentSlide.isTallLayout);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/75 backdrop-blur-xs p-4 sm:p-6 md:p-10"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/75 backdrop-blur-xs p-3 sm:p-6 md:p-8"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-[#FAF8F5] rounded-2xl border border-[#E6E0D6] shadow-2xl"
+        className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-[#FAF8F5] rounded-2xl border border-[#E6E0D6] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 sm:px-8 py-4 bg-[#FAF8F5]/95 backdrop-blur-xs border-b border-[#E6E0D6]">
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-[#FAF8F5]/95 backdrop-blur-xs border-b border-[#E6E0D6]">
           <div className="flex items-center gap-2 text-xs text-[#57534E] truncate">
             <span className="font-semibold text-[#C45308]">{project.category}</span>
             <span aria-hidden="true">·</span>
@@ -95,18 +99,28 @@ export function ProjectModal({
         </div>
 
         {/* Visual gallery stage */}
-        <div className="p-6 sm:p-8 space-y-6">
-          <div className="space-y-3">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E6E0D6] bg-[#ECE7DF]">
+        <div className="p-5 sm:p-8 space-y-6">
+          <div className="space-y-4">
+            <div
+              className={`relative w-full rounded-xl border border-[#E6E0D6] bg-[#EFECE6] ${
+                isTall
+                  ? 'max-h-[62vh] overflow-y-auto'
+                  : 'aspect-[16/10] overflow-hidden flex items-center justify-center'
+              }`}
+            >
               {hasRealImage ? (
                 <img
-                  src={currentSlide.src!}
+                  src={assetUrl(currentSlide.src!)}
                   alt={currentSlide.alt}
                   referrerPolicy="no-referrer"
                   onError={() =>
                     setFailedSlides((prev) => ({ ...prev, [activeSlide]: true }))
                   }
-                  className="w-full h-full object-cover"
+                  className={
+                    isTall
+                      ? 'w-full h-auto block'
+                      : 'w-full h-full object-contain bg-[#EFECE6]'
+                  }
                 />
               ) : (
                 <PortfolioPlaceholder
@@ -125,7 +139,7 @@ export function ProjectModal({
                       setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
                     }
                     aria-label="Previous project image"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#FAF8F5]/90 hover:bg-white text-[#1C1917] border border-[#E6E0D6] transition-colors cursor-pointer"
+                    className="sticky sm:absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#FAF8F5]/95 hover:bg-white text-[#1C1917] border border-[#D8D0C4] shadow-sm transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -133,7 +147,7 @@ export function ProjectModal({
                     type="button"
                     onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
                     aria-label="Next project image"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#FAF8F5]/90 hover:bg-white text-[#1C1917] border border-[#E6E0D6] transition-colors cursor-pointer"
+                    className="sticky sm:absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#FAF8F5]/95 hover:bg-white text-[#1C1917] border border-[#D8D0C4] shadow-sm transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -141,34 +155,79 @@ export function ProjectModal({
               )}
             </div>
 
+            {/* Caption + live site link + counter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-sm text-[#57534E]">{currentSlide.caption}</p>
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-[#1C1917]">
+                  {currentSlide.caption}
+                </p>
+                {slides.length > 1 && (
+                  <p className="text-xs text-[#57534E] tabular-nums">
+                    Visual {activeSlide + 1} of {slides.length}
+                    {isTall ? ' · Scroll image to view full page layout' : ''}
+                  </p>
+                )}
+              </div>
 
-              {slides.length > 1 && (
-                <div className="flex items-center gap-2 shrink-0" role="tablist" aria-label="Project gallery images">
-                  {slides.map((slide, idx) => (
+              {slideLiveUrl && (
+                <a
+                  href={slideLiveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C45308] hover:text-[#A84405] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Visit Live Website</span>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            {/* Visual thumbnail strip for multi-image projects */}
+            {slides.length > 1 && (
+              <div
+                className="flex items-center gap-2.5 overflow-x-auto pb-1"
+                role="tablist"
+                aria-label="Project gallery visuals"
+              >
+                {slides.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  return (
                     <button
                       key={idx}
                       type="button"
                       role="tab"
-                      aria-selected={idx === activeSlide}
+                      aria-selected={isActive}
+                      aria-label={`View visual ${idx + 1}: ${slide.caption}`}
                       onClick={() => setActiveSlide(idx)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors tabular-nums cursor-pointer ${
-                        idx === activeSlide
-                          ? 'bg-[#1C1917] text-white'
-                          : 'bg-[#F2EFE9] text-[#57534E] hover:text-[#1C1917]'
+                      className={`relative w-20 h-14 rounded-lg overflow-hidden border shrink-0 transition-all cursor-pointer ${
+                        isActive
+                          ? 'border-[#C45308] ring-2 ring-[#C45308]/30'
+                          : 'border-[#D8D0C4] opacity-75 hover:opacity-100'
                       }`}
                     >
-                      {String(idx + 1).padStart(2, '0')}
+                      {slide.src && !failedSlides[idx] ? (
+                        <img
+                          src={assetUrl(slide.src)}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <span className="w-full h-full flex items-center justify-center bg-[#ECE7DF] text-xs text-[#57534E] tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      )}
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Editorial project breakdown */}
-          <div className="pt-4 border-t border-[#E6E0D6] grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="pt-5 border-t border-[#E6E0D6] grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-6">
               <h2
                 id="project-modal-title"

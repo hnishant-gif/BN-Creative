@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { PortfolioProject } from '../data/projects';
+import { assetUrl } from '../lib/paths';
 import { PortfolioPlaceholder } from './PortfolioPlaceholder';
 
 interface PortfolioCardProps {
@@ -12,6 +13,7 @@ interface PortfolioCardProps {
 export function PortfolioCard({ project, onSelect, large = false }: PortfolioCardProps) {
   const [imageError, setImageError] = useState(false);
   const showRealImage = Boolean(project.coverImage) && !imageError;
+  const visualCount = project.gallery.length;
 
   return (
     <article className="group">
@@ -27,12 +29,15 @@ export function PortfolioCard({ project, onSelect, large = false }: PortfolioCar
         >
           {showRealImage ? (
             <img
-              src={project.coverImage!}
+              src={assetUrl(project.coverImage!)}
               alt={project.coverAlt}
               referrerPolicy="no-referrer"
               loading="lazy"
+              decoding="async"
               onError={() => setImageError(true)}
-              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              className={`w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+                project.coverAlignTop ? 'object-top' : 'object-center'
+              }`}
             />
           ) : (
             <PortfolioPlaceholder
@@ -45,12 +50,16 @@ export function PortfolioCard({ project, onSelect, large = false }: PortfolioCar
 
         <div className="pt-4 space-y-1.5">
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs text-[#57534E]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#57534E]">
               <span className="font-medium text-[#C45308]">{project.category}</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{project.year}</span>
-              <span aria-hidden="true">·</span>
-              <span>{project.location}</span>
+              {visualCount > 1 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{visualCount} visuals</span>
+                </>
+              )}
             </div>
             <ArrowUpRight
               aria-hidden="true"
